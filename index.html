@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>開発スケジュール</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#942343">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="開発スケジュール">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--red:#942343;--gray:#B5B5B6;--ink:#2b2b2b;--line:#dcdcdd;--bg:#f5f4f4;--soft:#f8f3f5}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:13px/1.45 "Meiryo UI","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:7px 14px;background:var(--red);color:#fff;flex:0 0 auto}
+header .title{background:transparent;border:1px solid transparent;color:#fff;font:700 17px/1.2 inherit;padding:4px 7px;border-radius:5px;width:min(420px,38vw)}
+header .title:hover,header .title:focus{border-color:rgba(255,255,255,.55);outline:0;background:rgba(255,255,255,.08)}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;background:rgba(255,255,255,.14);color:#fff;padding:6px 14px;border-radius:5px;cursor:pointer;font:inherit}
+.tabs button.on{background:#fff;color:var(--red);font-weight:700}
+.sp{flex:1}
+#info{font-size:12px;opacity:.9;white-space:nowrap}
+#st{font-size:12px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.18);white-space:nowrap}
+#st.err{background:#fff;color:#b00020;font-weight:700}
+header .gear{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:5px;padding:5px 10px;cursor:pointer;font:inherit}
+#banner{background:#fff6d6;color:#6a5200;padding:5px 14px;font-size:12px;display:none;flex:0 0 auto}
+#wrap{flex:1 1 auto;overflow:auto;position:relative}
+table{border-collapse:separate;border-spacing:0;font-size:12px;background:#fff}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;height:26px}
+thead th{position:sticky;background:#ecebeb;z-index:6;text-align:center;font-weight:600;white-space:nowrap}
+thead tr:nth-child(1) th{top:0;height:26px}
+thead tr:nth-child(2) th{top:26px;height:22px;font-weight:400;font-size:11px;color:#666}
+thead th.s{z-index:9}
+.s{position:sticky;background:var(--rowbg,#fff);z-index:2}
+.c0{left:0;min-width:84px;width:84px}
+.c1{left:84px;min-width:150px;width:150px}
+.c2{left:234px;min-width:150px;width:150px}
+.c3{left:384px;min-width:230px;width:230px;border-right:2px solid #bdbbbb}
+td.wk{min-width:22px;width:22px;text-align:center;cursor:pointer;user-select:none;font-size:10px;color:#fff;line-height:1}
+td.wk:hover{background:#f0dde4}
+td.wk{position:relative;overflow:visible}
+td.wk.on{background:var(--c)}
+td.wk.on2{background:color-mix(in srgb,var(--c) 38%,#fff);color:var(--c)}
+td.wk.on:hover,td.wk.on2:hover{filter:brightness(.93)}
+.lb{position:absolute;left:3px;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;font-size:11px;font-weight:700;color:#2b2b2b;z-index:1;pointer-events:none}
+td.wk.on .lb{color:#fff}
+#tools{display:none;align-items:center;gap:10px;padding:6px 14px;background:#fff;border-bottom:1px solid var(--line);flex:0 0 auto;font-size:12px}
+#tools .lbl{color:#666}
+#tools button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gray);background:#fff;border-radius:5px;padding:4px 11px;cursor:pointer;font:inherit}
+#tools button.sel{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset;font-weight:700}
+#tools i{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--red)}
+#tools i.p{background:color-mix(in srgb,var(--red) 38%,#fff)}
+.bhi select.tabsel{border:1px solid rgba(255,255,255,.65);background:rgba(255,255,255,.12);color:#fff;border-radius:5px;padding:4px 6px;font:inherit;font-size:12px;cursor:pointer}
+.bhi select.tabsel option{color:#222}
+#tools .hint{color:#888;margin-left:6px}
+th.ms,td.ms{border-left:2px solid #c7c5c5}
+td.tot,th.tot{min-width:96px;width:96px;text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;background:#fbfafa}
+tr.cost{--rowbg:var(--soft)}
+tr.cost td.amt{background:var(--soft);padding:0}
+td input.cell{width:100%;height:25px;border:0;background:transparent;padding:0 6px;font:inherit;color:inherit}
+td input.cell:focus{outline:2px solid var(--red);outline-offset:-2px;background:#fff}
+td.amt input.cell{text-align:right;padding-right:8px;font-variant-numeric:tabular-nums}
+td.ctl{text-align:center;white-space:nowrap}
+.ib{border:0;background:none;cursor:pointer;color:#8a8a8a;padding:0 3px;font-size:11px;height:24px}
+.ib:hover{color:var(--red)}
+tr.bh td{background:var(--c);color:#fff;height:36px;border:0}
+.bhi{position:sticky;left:0;display:flex;align-items:center;gap:8px;padding:0 10px;width:max-content}
+.bhi .bname{background:rgba(255,255,255,.14);border:1px solid transparent;color:#fff;font:700 14px/1.2 inherit;padding:5px 8px;border-radius:5px;width:360px}
+.bhi .bname:focus{outline:0;border-color:#fff;background:rgba(255,255,255,.22)}
+.bhi input[type=color]{width:26px;height:26px;border:2px solid #fff;border-radius:50%;padding:0;background:none;cursor:pointer}
+.bhi .ib{color:#fff;font-size:14px;height:28px}
+.bb{border:1px solid rgba(255,255,255,.65);background:rgba(255,255,255,.1);color:#fff;border-radius:5px;padding:4px 10px;cursor:pointer;font:inherit;font-size:12px}
+.bb:hover{background:rgba(255,255,255,.25)}
+.bb.dark{border-color:var(--gray);color:var(--ink);background:#fff}
+.bb.dark:hover{background:#f1eef0}
+.bb.big{padding:9px 18px;font-size:13px;border-color:var(--red);color:var(--red);background:#fff}
+tr.sub td{background:#f1eeef;color:#777;font-size:11px;height:20px;padding-left:8px}
+tr.sub td.s{background:#f1eeef}
+tr.bs td{background:#f4eef0;font-weight:700}
+tr.bs td.s{background:#f4eef0}
+tr.bs td.amt-t{text-align:right;padding:0 8px;font-variant-numeric:tabular-nums}
+tr.gt td{background:var(--red);color:#fff;font-weight:700;border-color:rgba(255,255,255,.25)}
+tr.gt td.s{background:var(--red)}
+tr.gt td.amt-t{text-align:right;padding:0 8px;font-variant-numeric:tabular-nums}
+.addbar{padding:14px;display:flex;gap:10px;position:sticky;left:0;width:max-content}
+.empty{padding:50px 28px;max-width:640px}
+.empty h2{margin:0 0 8px;color:var(--red)}
+.empty .addbar{padding:14px 0}
+.sum{padding:16px 18px 40px;position:sticky;left:0}
+.sum h3{margin:22px 0 8px;font-size:14px;color:var(--red)}
+.sum table{margin-bottom:4px}
+.sum th,.sum td{padding:5px 10px;height:auto;white-space:nowrap}
+.sum th{background:#ecebeb;font-weight:600}
+.sum td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sum tr.f td{background:#f4eef0;font-weight:700}
+.sum td.k{min-width:170px}
+.sum .note{color:#777;font-size:12px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100}
+.md{background:#fff;border-radius:10px;padding:20px 22px;min-width:340px;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.md p{margin:0 0 14px;white-space:pre-line}
+.md label{display:block;margin:10px 0 3px;font-weight:600}
+.md input{width:100%;padding:6px 8px;border:1px solid var(--gray);border-radius:5px;font:inherit}
+.mb{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.mb button{padding:7px 16px;border-radius:5px;border:1px solid var(--gray);background:#fff;cursor:pointer;font:inherit}
+.mb button.b1{background:var(--red);border-color:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#333;color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:120}
+#toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<header>
+  <input class="title" id="title" value="開発スケジュール" aria-label="タイトル">
+  <div class="tabs"><button data-view="dev" class="on">開発スケジュール</button><button data-view="promo">販促スケジュール</button><button data-view="news">社内報スケジュール</button><button data-view="sum">費用集計</button></div>
+  <div class="sp"></div>
+  <span id="info"></span>
+  <span id="st">読み込み中…</span>
+  <button class="gear" id="gear">⚙ 期間設定</button>
+</header>
+<div id="tools"><span class="lbl">入力モード：</span>
+  <button data-brush="1" class="sel"><i></i>実施</button><button data-brush="2"><i class="p"></i>準備・告知</button>
+  <span class="hint">週をクリック／ドラッグで入力（同じ色をもう一度押すと消えます）・ダブルクリックでその週にラベル文字を入力</span></div>
+<div id="banner">プレビューモードです。入力内容はこのブラウザ内にだけ保存されます（Google Apps Script に設置すると全員で共有されます）。</div>
+<div id="wrap"></div>
+<div id="toast"></div>
+<datalist id="cats"><option>研究費</option><option>交通費</option><option>広告宣伝費</option><option>消耗品費</option><option>雑費</option></datalist>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 共通ユーティリティ ================= */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+let seq = 0;
+const uid = () => 'x' + Date.now().toString(36) + (seq++).toString(36) + Math.random().toString(36).slice(2,5);
+const fmt = (n, z) => n ? '¥' + Math.round(n).toLocaleString('ja-JP') : (z ? '¥0' : '');
+const byOrd = (a,b) => (a.ord - b.ord) || (a.id < b.id ? -1 : 1);
+
+const COLORS = ['#942343','#2E7D6B','#3B6EA5','#C77D1E','#7A5BA6','#5B6B73'];
+const CATS = ['研究費','交通費','広告宣伝費','消耗品費','雑費'];
+const DEFAULT_META = { title:'開発スケジュール', startYM:'2027-03', months:14, version:1, lastEditor:'', lastEditAt:'', seeded:0 };
+
+const TPL = {
+  empty: { name:'新しいブロック', tasks:[], costs:[] },
+  basic: { name:'ベーシック 開発スケジュール',
+    tasks:[
+      ['企画立案','マーケ・商品企画・広報','販売テーマ設定（季節感・ターゲット）'],['','','過去実績分析'],['','','トレンド調査'],
+      ['コンセプトMTG','マーケ・商品企画・制作・広報','テーマ共有・方向性決定'],['','','メニュー案・販促コンセプトのすり合わせ'],
+      ['試食会','商品企画','試作、味・見た目・原価チェック'],['','','採用メニュー決定'],
+      ['販促企画MTG','マーケ・制作・広報','売価決定'],['','','POP・ポスター・SNS素材'],['','','撮影'],
+      ['制作進行','制作部','POP、メニュー差し替え・SNS画像作成'],
+      ['広報/SNS準備','マーケ・広報部','印刷・データ納品'],['','','投稿文・配信スケジュール決定'],['','','アプリ配信準備'],['','','SNS投稿準備'],
+      ['販売準備','商品企画','マニュアル作成'],['','','商流調整']
+    ], costs:[] },
+  course: { name:'コース開発スケジュール',
+    tasks:[
+      ['','商品企画','考案・試作'],['','','試食会'],['','','撮影'],['','','ルセット／TmB／アナウンス'],['','','講習'],['','','クオリティチェック'],
+      ['','制作','メニュー・DM作成'],['','広報','SNS配信']
+    ],
+    costs:[['研究費','試作用食材'],['交通費','QC・講習'],['広告宣伝費','印刷など'],['消耗品費','用紙など'],['雑費','その他']] }
+};
+
+/* ================= 操作の適用（Code.gs の applyOp と同一仕様） ================= */
+const TABS = [['dev','開発スケジュール'],['promo','販促スケジュール'],['news','社内報スケジュール']];
+const tabName = id => (TABS.find(t => t[0]===id) || TABS[0])[1];
+const FIELDS = { block:['name','color','ord','tab'], task:['group','dept','task','ord'], cost:['category','note','ord'], meta:['title','startYM','months'] };
+function cleanVal(f, v){
+  if (f==='ord') return Number(v) || 0;
+  if (f==='tab') return ['dev','promo','news'].includes(v) ? v : 'dev';
+  if (f==='months') return Math.min(36, Math.max(1, Math.round(Number(v)) || 14));
+  if (f==='startYM') return /^\d{4}-\d{2}$/.test(String(v)) ? String(v) : '2027-03';
+  if (f==='color') return /^#[0-9a-fA-F]{6}$/.test(String(v)) ? String(v) : '#942343';
+  return String(v == null ? '' : v).slice(0,300);
+}
+function cleanWeeks(a){ return (Array.isArray(a)?a:[]).filter(x => /^\d{4}-\d{2}\.[1-4]p?$/.test(x)).filter((x,i,s) => s.indexOf(x)===i); }
+function cleanLabels(o){ const r={}; if (o && typeof o==='object') Object.keys(o).forEach(k => { if (/^\d{4}-\d{2}\.[1-4]$/.test(k) && String(o[k]).trim()) r[k]=String(o[k]).trim().slice(0,100); }); return r; }
+function applyOp(st, op){
+  const coll = k => k==='task' ? st.tasks : st.costs;
+  const find = (arr,id) => arr.find(x => x.id===id);
+  switch(op.t){
+    case 'addBlock':
+      if (!find(st.blocks, op.b.id)) st.blocks.push({ id:String(op.b.id), name:cleanVal('name',op.b.name), color:cleanVal('color',op.b.color), ord:cleanVal('ord',op.b.ord), tab:cleanVal('tab',op.b.tab) });
+      break;
+    case 'setBlock': { const b=find(st.blocks,op.id); if (b && FIELDS.block.includes(op.f)) b[op.f]=cleanVal(op.f,op.v); break; }
+    case 'delBlock':
+      st.blocks = st.blocks.filter(b=>b.id!==op.id);
+      st.tasks = st.tasks.filter(r=>r.blockId!==op.id);
+      st.costs = st.costs.filter(r=>r.blockId!==op.id);
+      break;
+    case 'addRow': { const c=coll(op.kind), r=op.row;
+      if (!find(c,r.id)){
+        if (op.kind==='task') c.push({id:String(r.id),blockId:String(r.blockId),ord:cleanVal('ord',r.ord),group:cleanVal('group',r.group),dept:cleanVal('dept',r.dept),task:cleanVal('task',r.task),weeks:cleanWeeks(r.weeks),labels:cleanLabels(r.labels)});
+        else c.push({id:String(r.id),blockId:String(r.blockId),ord:cleanVal('ord',r.ord),category:cleanVal('category',r.category),note:cleanVal('note',r.note),amounts:{}});
+      } break; }
+    case 'setRow': { const r=find(coll(op.kind),op.id); if (r && FIELDS[op.kind] && FIELDS[op.kind].includes(op.f)) r[op.f]=cleanVal(op.f,op.v); break; }
+    case 'delRow': { const key = op.kind==='task'?'tasks':'costs'; st[key]=st[key].filter(r=>r.id!==op.id); break; }
+    case 'weeks': { const r=find(st.tasks,op.id); if(!r||!/^\d{4}-\d{2}\.[1-4]$/.test(op.k)) break;
+      r.weeks = r.weeks.filter(x => x!==op.k && x!==op.k+'p');
+      if (op.s===1) r.weeks.push(op.k); else if (op.s===2) r.weeks.push(op.k+'p'); break; }
+    case 'label': { const r=find(st.tasks,op.id); if(!r||!/^\d{4}-\d{2}\.[1-4]$/.test(op.k)) break;
+      r.labels = r.labels || {}; const t = String(op.v||'').trim().slice(0,100);
+      if (t) r.labels[op.k]=t; else delete r.labels[op.k]; break; }
+    case 'seedOnce':
+      if (!st.meta.seeded){ (op.ops||[]).forEach(o => { if (o.t!=='seedOnce') applyOp(st,o); }); st.meta.seeded = 1; }
+      break;
+    case 'amt': { const r=find(st.costs,op.id); if(!r||!/^\d{4}-\d{2}$/.test(op.ym)) break;
+      const n=Math.round(Number(op.v)); if(!isFinite(n)||n===0) delete r.amounts[op.ym]; else r.amounts[op.ym]=Math.max(-1e12,Math.min(1e12,n)); break; }
+    case 'meta': if (FIELDS.meta.includes(op.f)) st.meta[op.f]=cleanVal(op.f,op.v); break;
+  }
+}
+
+/* ================= 通信層（GAS / プレビュー兼用） ================= */
+const hasGAS = typeof google !== 'undefined' && google.script && google.script.run;
+const mem = {};
+const GAS_URL_RE = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]+\/exec$/;
+const store = {
+  get(k){ try{ const v=localStorage.getItem(k); return v==null?(mem[k]??null):v; }catch(e){ return mem[k]??null; } },
+  set(k,v){ mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const mock = (() => {
+  let st; try{ st = JSON.parse(store.get('sched_mock')); }catch(e){}
+  if (!st) st = { meta:{...DEFAULT_META}, blocks:[], tasks:[], costs:[] };
+  const save = () => store.set('sched_mock', JSON.stringify(st));
+  return {
+    getState: () => clone(st),
+    getVersion: () => (st = JSON.parse(store.get('sched_mock') || JSON.stringify(st))).meta.version,
+    apply: (ops, bv, editor) => {
+      st = JSON.parse(store.get('sched_mock') || JSON.stringify(st));
+      const merged = Number(bv) !== st.meta.version;
+      ops.forEach(o => applyOp(st, o));
+      st.meta.version++; st.meta.lastEditor = editor || '(プレビュー)'; st.meta.lastEditAt = new Date().toISOString();
+      save(); return { state: clone(st), merged };
+    }
+  };
+})();
+// 接続モード: gas = Apps Script内で表示 / api = GitHub Pages等から Apps Script URL を呼ぶ / mock = プレビュー / setup = URL未設定
+let apiUrl = store.get('sched_api') || '';
+let mode = hasGAS ? 'gas' : (apiUrl && GAS_URL_RE.test(apiUrl)) ? 'api' : location.protocol === 'file:' ? 'mock' : 'setup';
+let userName = store.get('sched_name') || '';
+async function apiCall(fn, args){
+  const r = await fetch(apiUrl, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+  if (!r.ok) throw new Error('通信エラー (HTTP ' + r.status + ')');
+  let j; try{ j = await r.json(); }catch(e){ throw new Error('Apps Script から正しい応答がありません。デプロイの「アクセスできるユーザー」が「全員」になっているか確認してください。'); }
+  if (!j.ok) throw new Error(j.error || 'Apps Script でエラーが発生しました');
+  return j.data;
+}
+function call(fn, ...args){
+  if (mode === 'gas') return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+  if (mode === 'api') return apiCall(fn, args);
+  return new Promise((res, rej) => setTimeout(() => { try{ res(mock[fn](...args)); }catch(e){ rej(e); } }, 40));
+}
+
+/* ================= 初期データ（元Excel＋下期の行動計画） ================= */
+// 元Excelの日程は「1年後ろ」にずらして配置（2026/3〜 → 2027/3〜）。w: 週（pが付くものは準備・告知）, 各行 = [工程, 担当, 内容, 週[], ラベル{}]
+const SEED = {"blocks":[{"t":"dev","n":"ベーシック（甲子園） 開発スケジュール","r":[["","","期間",["2027-03.1p","2027-03.2p","2027-03.3p","2027-03.4p","2027-04.1p","2027-04.2p","2027-04.3p","2027-04.4p","2027-05.1p","2027-05.2p","2027-05.3p","2027-05.4p","2027-06.1p","2027-06.2p","2027-06.3p","2027-06.4p","2027-07.1p","2027-07.2p","2027-07.3p","2027-07.4p","2027-08.1p","2027-08.2p","2027-08.3p","2027-08.4p","2027-09.1p","2027-09.2p","2027-09.3p","2027-09.4p","2027-10.1p","2027-10.2p","2027-10.3p","2027-10.4p","2027-11.1p","2027-11.2p","2027-11.3p","2027-11.4p","2027-12.1p","2027-12.2p","2027-12.3p","2027-12.4p","2028-01.1p","2028-01.2p","2028-01.3p","2028-01.4p","2028-02.1p","2028-02.2p","2028-02.3p","2028-02.4p"],{"2027-12.1":"12月～2月メニュー","2027-07.1":"7月～9月メニュー","2027-10.1":"10月～11月メニュー","2027-05.1":"5月～6月メニュー","2027-03.1":"3月～4月 メニュー"}],["企画立案","マーケ・商品企画・広報","販売テーマ設定（季節感・ターゲット）",["2027-04.2","2027-07.2","2027-09.2","2027-12.2","2028-02.2"],{}],["","","過去実績分析",["2027-04.2","2027-07.2","2027-09.2","2027-12.2","2028-02.2"],{}],["","","トレンド調査",["2027-04.2","2027-07.2","2027-09.2","2027-12.2","2028-02.2"],{}],["コンセプトMTG","マーケ・商品企画・制作・広報","テーマ共有・方向性決定",["2027-04.3","2027-07.3","2027-09.3","2027-12.3","2028-02.3"],{}],["","","メニュー案・販促コンセプトのすり合わせ",["2027-04.3","2027-07.3","2027-09.3","2027-12.3","2028-02.3"],{}],["試食会","商品企画","試作、味・見た目・原価チェック",["2027-03.1","2027-03.2","2027-03.3","2027-05.1","2027-05.2","2027-05.3","2027-08.1","2027-08.2","2027-08.3","2027-10.1","2027-10.2","2027-10.3","2028-01.1","2028-01.2","2028-01.3"],{}],["","","採用メニュー決定",["2027-03.1","2027-03.2","2027-03.3","2027-05.1","2027-05.2","2027-05.3","2027-08.1","2027-08.2","2027-08.3","2027-10.1","2027-10.2","2027-10.3","2028-01.1","2028-01.2","2028-01.3"],{}],["販促企画MTG","マーケ・制作・広報","売価決定",["2027-03.3","2027-05.3","2027-08.3","2027-10.3","2028-01.3"],{}],["","","POP・ポスター・SNS素材",["2027-03.3","2027-05.3","2027-08.3","2027-10.3","2028-01.3"],{}],["","","撮影",["2027-03.3","2027-05.3","2027-08.3","2027-10.3","2028-01.3"],{}],["制作進行","制作部","POP、メニュー差し替え・SNS画像作成",["2027-04.1","2027-04.2","2027-04.3","2027-06.1","2027-06.2","2027-06.3","2027-09.1","2027-09.2","2027-09.3","2027-11.1","2027-11.2","2027-11.3","2028-02.1","2028-02.2","2028-02.3"],{}],["広報／SNS準備","マーケ・広報部","印刷・データ納品",["2027-04.1","2027-04.2","2027-04.3","2027-06.1","2027-06.2","2027-06.3","2027-09.1","2027-09.2","2027-09.3","2027-11.1","2027-11.2","2027-11.3","2028-02.1","2028-02.2","2028-02.3"],{}],["","","投稿文・配信スケジュール決定",["2027-04.1","2027-04.2","2027-04.3","2027-06.1","2027-06.2","2027-06.3","2027-09.1","2027-09.2","2027-09.3","2027-11.1","2027-11.2","2027-11.3","2028-02.1","2028-02.2","2028-02.3"],{}],["","","アプリ配信準備",["2027-04.1","2027-04.2","2027-04.3","2027-06.1","2027-06.2","2027-06.3","2027-09.1","2027-09.2","2027-09.3","2027-11.1","2027-11.2","2027-11.3","2028-02.1","2028-02.2","2028-02.3"],{}],["","","SNS投稿準備",["2027-04.1","2027-04.2","2027-04.3","2027-06.1","2027-06.2","2027-06.3","2027-09.1","2027-09.2","2027-09.3","2027-11.1","2027-11.2","2027-11.3","2028-02.1","2028-02.2","2028-02.3"],{}],["販売準備","商品企画","マニュアル作成",["2027-04.1","2027-04.2","2027-04.3","2027-06.1","2027-06.2","2027-06.3","2027-09.1","2027-09.2","2027-09.3","2027-11.1","2027-11.2","2027-11.3","2028-02.1","2028-02.2","2028-02.3"],{}],["","","商流調整",["2027-04.1","2027-04.2","2027-04.3","2027-06.1","2027-06.2","2027-06.3","2027-09.1","2027-09.2","2027-09.3","2027-11.1","2027-11.2","2027-11.3","2028-02.1","2028-02.2","2028-02.3"],{}]],"k":[],"c":"#942343"},{"t":"dev","n":"ベーシック GM・限定メニュー","r":[["販売開始","GM・(4月変更想定）","ヒアリング",["2027-12.1","2027-12.2","2027-12.3","2027-12.4"],{}],["","","施策・試食会",["2028-01.1","2028-01.2","2028-01.3","2028-01.4"],{}],["","","制作",["2028-02.1","2028-02.2","2028-02.3","2028-02.4"],{}],["","","印刷・発送",["2028-03.1","2028-03.2","2028-03.3"],{}],["販売後","限定メニュー","ヒアリング",["2027-03.1","2027-03.2","2027-03.3","2027-06.2","2027-06.3","2027-06.4","2027-07.1","2027-10.2","2027-10.3","2027-10.4","2027-11.1","2027-11.2"],{}],["","","制作",["2027-03.4","2027-04.1","2027-04.2","2027-04.3","2027-07.2","2027-07.3","2027-07.4","2027-08.1","2027-11.3","2027-11.4","2027-12.1","2027-12.2"],{}]],"k":[],"c":"#2E7D6B"},{"t":"dev","n":"ぷれじ・琥・恵比寿・Retreat 開発スケジュール","r":[["","","期間",["2027-03.1p","2027-03.2p","2027-03.3p","2027-03.4p","2027-04.1p","2027-04.2p","2027-04.3p","2027-04.4p","2027-05.1p","2027-05.2p","2027-05.3p","2027-05.4p","2027-06.1p","2027-06.2p","2027-06.3p","2027-06.4p","2027-07.1p","2027-07.2p","2027-07.3p","2027-07.4p","2027-08.1p","2027-08.2p","2027-08.3p","2027-08.4p","2027-09.1p","2027-09.2p","2027-09.3p","2027-09.4p","2027-10.1p","2027-10.2p","2027-10.3p","2027-10.4p","2027-11.1p","2027-11.2p","2027-11.3p","2027-11.4p","2027-12.1p","2027-12.2p","2027-12.3p","2027-12.4p","2028-01.1p","2028-01.2p","2028-01.3p","2028-01.4p","2028-02.1p","2028-02.2p","2028-02.3p","2028-02.4p","2028-03.1p","2028-03.2p","2028-03.3p","2028-03.4p"],{"2027-08.1":"8月～9月コース","2028-02.1":"2月～3月コース","2027-10.1":"10月～11月コース","2027-04.1":"4月5月コース","2027-06.1":"6月～7月コース","2027-03.1":"2月～3月 メニュー","2027-12.1":"12月～1月コース"}],["","商品企画","考案・試作",["2027-03.4","2027-04.1","2027-04.2","2027-05.4","2027-06.1","2027-06.2","2027-07.4","2027-08.1","2027-08.2","2027-09.4","2027-10.1","2027-10.2","2027-11.4","2027-12.1","2027-12.2"],{}],["","","試食会",["2027-04.2","2027-04.3","2027-06.2","2027-06.3","2027-08.2","2027-08.3","2027-10.2","2027-10.3","2027-12.2","2027-12.3"],{}],["","","撮影",["2027-04.4","2027-06.4","2027-08.4","2027-10.4","2027-12.4"],{}],["","","ルセット／TmB／アナウンス",["2027-03.2","2027-05.2","2027-07.2","2027-09.2","2027-11.2","2028-01.2"],{}],["","","講習",["2027-03.3","2027-05.3","2027-07.3","2027-09.3","2027-11.3","2028-01.3"],{}],["","","クオリティチェック",["2027-04.1","2027-04.2","2027-06.1","2027-06.2","2027-08.1","2027-08.2","2027-10.1","2027-10.2","2027-12.1","2027-12.2","2028-02.1","2028-02.2"],{}],["","制作","メニュー・DM作成",["2027-03.2","2027-03.3","2027-05.2","2027-05.3","2027-07.2","2027-07.3","2027-09.2","2027-09.3","2027-11.2","2027-11.3","2028-01.2","2028-01.3"],{}],["","広報","SNS配信",["2027-03.4","2027-04.1","2027-05.4","2027-06.1","2027-07.4","2027-08.1","2027-09.4","2027-10.1","2027-11.4","2027-12.1","2028-01.4","2028-02.1"],{}]],"k":[["研究費","試作用食材"],["交通費","QC・講習"],["広告宣伝費","印刷など"],["消耗品費","用紙など"],["雑費","その他"]],"c":"#3B6EA5"},{"t":"dev","n":"年末年始コース","r":[["","","期間",["2027-11.1p","2027-11.2p","2027-11.3p","2027-11.4p","2027-12.1","2027-12.2","2027-12.3","2027-12.4","2028-01.1","2028-01.2","2028-01.3","2028-01.4"],{"2027-12.1":"販売期間","2027-11.1":"前売期間"}],["","商品企画","考案・試作",["2027-07.1","2027-07.2","2027-07.3","2027-07.4","2027-08.1","2027-08.2"],{}],["","","試食会",["2027-08.2","2027-08.3","2027-08.4","2027-09.1"],{}],["","","撮影",["2027-09.3"],{}],["","","ルセット／TmB／アナウンス",["2027-10.4","2027-11.1","2027-11.2"],{}],["","","お披露目会",["2027-10.4"],{}],["","","講習",["2027-11.2","2027-11.3","2027-11.4"],{}],["","","クオリティチェック",["2027-12.1","2027-12.2"],{}],["","制作","制作物",["2027-09.3","2027-09.4","2027-10.1","2027-10.2","2027-10.3"],{}],["","マーケ・広報","EC設定",["2027-10.2","2027-10.3"],{}],["","","アプリ配信",["2027-10.4","2027-11.1"],{}],["","","SNS配信",["2027-11.1","2027-11.4","2027-12.1"],{}],["","","LP作成",["2027-10.3","2027-10.4"],{}]],"k":[["消耗品費","食器"],["雑費","その他"]],"c":"#C77D1E"},{"t":"dev","n":"恵比寿クリスマスコース","r":[["","","期間",["2027-12.1","2027-12.2","2027-12.3","2027-12.4"],{"2027-12.1":"12/24・25"}],["","商品企画","考案・試作",["2027-08.3","2027-08.4","2027-09.1","2027-09.2"],{}],["","","試食会",["2027-09.2","2027-09.3"],{}],["","","撮影",["2027-09.3"],{}],["","","ルセット／TmB／アナウンス",["2027-10.1","2027-10.2","2027-10.3","2027-10.4"],{}],["","","講習",["2027-12.2"],{}],["","","クオリティチェック",["2027-12.2","2027-12.3"],{}],["","制作","制作物",["2027-10.1","2027-10.2","2027-10.3","2027-10.4"],{}]],"k":[],"c":"#7A5BA6"},{"t":"news","n":"社内報","r":[["","","発刊",["2027-05.1","2027-05.2","2027-05.3","2027-05.4","2027-08.1","2027-08.2","2027-08.3","2027-08.4","2027-11.1","2027-11.2","2027-11.3","2027-11.4","2028-02.1","2028-02.2","2028-02.3","2028-02.4"],{"2027-05.1":"発刊月","2027-08.1":"発刊月","2027-11.1":"発刊月","2028-02.1":"発刊月"}]],"k":[["研究費","試作用食材"],["交通費","QC・講習"],["広告宣伝費","印刷など"],["消耗品費","用紙など"],["消耗品費","食器"],["雑費","その他"]],"c":"#5B6B73"},{"t":"promo","n":"下期の行動計画（販促スケジュール）","r":[["季節メニュー（重点施策①）","","10〜11月メニュー",["2027-10.1","2027-10.2","2027-10.3","2027-10.4","2027-11.1","2027-11.2","2027-11.3","2027-11.4"],{}],["","","12〜2月メニュー（牛すき・カニ等）",["2027-12.1","2027-12.2","2027-12.3","2027-12.4","2028-01.1","2028-01.2","2028-01.3","2028-01.4","2028-02.1","2028-02.2","2028-02.3","2028-02.4"],{}],["販促イベント","","毎月20日 お好み焼の日",["2027-10.3","2027-11.3","2027-12.3","2028-01.3","2028-02.3"],{}],["","","お好み焼の日 10/10",["2027-10.2"],{}],["","","店舗周年 10/12・10/27",["2027-10.2","2027-10.4"],{}],["","","大人のランチ感謝デー",["2027-10.3","2027-12.3","2028-02.3"],{}],["","","いい夫婦×BF 11/21〜11/27",["2027-10.1p","2027-10.2p","2027-10.3p","2027-10.4p","2027-11.1p","2027-11.2p","2027-11.3"],{}],["","","千房創業祭 12/9",["2027-10.4p","2027-11.1p","2027-11.2p","2027-11.3p","2027-11.4p","2027-12.1p","2027-12.2"],{}],["","","クリスマス 12/19〜12/25",["2027-11.1p","2027-11.2p","2027-11.3p","2027-11.4p","2027-12.1p","2027-12.2p","2027-12.3"],{}],["","","宴会訴求（グルメサイト等）",["2027-11.1","2027-11.2","2027-11.3","2027-11.4","2027-12.1","2027-12.2","2027-12.3","2027-12.4","2028-01.1","2028-01.2","2028-01.3","2028-01.4"],{}],["","","節分 2/3",["2027-12.3p","2027-12.4p","2028-01.1p","2028-01.2p","2028-01.3p","2028-01.4p","2028-02.1"],{}],["","","ひな祭り 3/3（3月実施）",["2028-01.3p","2028-01.4p","2028-02.1p","2028-02.2p","2028-02.3p","2028-02.4p"],{}],["アプリ（重点施策③）","","新規登録強化月間",["2027-11.1","2027-11.2","2027-11.3","2027-11.4"],{}],["","","特別スクラッチ（正月・3日間）",["2028-01.1"],{}],["","","季節クーポン（複数回配信）",["2027-10.1","2027-10.2","2027-10.3","2027-10.4","2027-11.1","2027-11.2","2027-11.3","2027-11.4","2028-02.1","2028-02.2","2028-02.3","2028-02.4"],{}],["","","常設クーポン（季節・誕生日）",["2027-10.1","2027-10.2","2027-10.3","2027-10.4","2027-11.1","2027-11.2","2027-11.3","2027-11.4","2027-12.1","2027-12.2","2027-12.3","2027-12.4","2028-01.1","2028-01.2","2028-01.3","2028-01.4","2028-02.1","2028-02.2","2028-02.3","2028-02.4"],{}]],"k":[],"c":"#942343"}]};
+function seedOps(){
+  const ops = [], base0 = (S && S.blocks.length) ? S.blocks.reduce((m,b) => Math.max(m,b.ord), 0) : 0;
+  SEED.blocks.forEach((b,bi) => {
+    const id = uid();
+    ops.push({ t:'addBlock', b:{ id, name:b.n, color:b.c, ord:base0 + bi + 1, tab:b.t } });
+    b.r.forEach((r,i) => ops.push({ t:'addRow', kind:'task', row:{ id:uid(), blockId:id, ord:i+1, group:r[0], dept:r[1], task:r[2], weeks:r[3], labels:r[4] } }));
+    b.k.forEach((r,i) => ops.push({ t:'addRow', kind:'cost', row:{ id:uid(), blockId:id, ord:i+1, category:r[0], note:r[1] } }));
+  });
+  return ops;
+}
+
+/* ================= 状態 ================= */
+let base = null;            // サーバー上の最新状態
+let S = null;               // 画面用（base + 未送信操作）
+let queue = [], inflight = [];
+let flushing = false, flushTimer = null, pendingRender = false;
+let view = store.get('sched_view'); if (!['dev','promo','news','sum'].includes(view)) view = 'dev';
+const isSched = () => view !== 'sum';
+const inTab = b => (b.tab || 'dev') === view;
+const collapsed = new Set(JSON.parse(store.get('sched_collapsed') || '[]'));
+const wrap = $('#wrap');
+
+function norm(st){
+  const o = clone(st);
+  o.meta = { ...DEFAULT_META, ...(o.meta||{}) };
+  o.meta.months = Number(o.meta.months) || 14;
+  o.meta.version = Number(o.meta.version) || 1;
+  o.blocks = (o.blocks||[]).map(b => ({ ...b, tab: ['dev','promo','news'].includes(b.tab) ? b.tab : 'dev' })); o.tasks = o.tasks||[]; o.costs = o.costs||[];
+  return o;
+}
+function reconcile(){ S = clone(base); inflight.concat(queue).forEach(o => applyOp(S, o)); }
+
+function setStatus(kind){
+  const el = $('#st');
+  el.className = kind==='err' ? 'err' : '';
+  el.textContent = kind==='saving' ? '保存中…' : kind==='err' ? '⚠ 接続エラー（再試行中）' : '✓ 保存済み';
+}
+function updateInfo(){
+  const m = S.meta;
+  let t = '';
+  if (m.lastEditAt){ const d = new Date(m.lastEditAt); if(!isNaN(d)) t = '最終更新 ' + (m.lastEditor ? m.lastEditor.split('@')[0] + '・' : '') + d.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+  $('#info').textContent = t;
+  const ti = $('#title');
+  if (document.activeElement !== ti) ti.value = m.title;
+  document.title = m.title;
+}
+let toastTimer;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('on'),2600); }
+
+/* ================= 送信キュー ================= */
+function enqueue(...ops){
+  ops.forEach(o => { applyOp(S, o); queue.push(o); });
+  setStatus('saving'); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 250);
+}
+async function flush(){
+  if (flushing || !queue.length) return;
+  flushing = true; inflight = queue; queue = [];
+  try{
+    const res = await call('apply', inflight, base.meta.version, userName);
+    base = norm(res.state); inflight = [];
+    reconcile(); updateInfo();
+    setStatus(queue.length ? 'saving' : 'saved');
+    if (res.merged){ safeRender(); toast('他の方の更新を反映しました'); }
+  }catch(e){
+    console.error(e); queue = inflight.concat(queue); inflight = [];
+    setStatus('err'); flushing = false; setTimeout(flush, 5000); return;
+  }
+  flushing = false;
+  if (queue.length) flush();
+}
+async function poll(){
+  if (document.hidden || flushing || queue.length || !base) return;
+  try{
+    const v = await call('getVersion');
+    if (Number(v) !== base.meta.version){
+      const st = norm(await call('getState'));
+      if (queue.length || flushing) return;
+      base = st; reconcile(); updateInfo(); safeRender(); toast('他の方の更新を反映しました');
+    }
+  }catch(e){ console.error(e); }
+}
+setInterval(poll, 8000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+window.addEventListener('beforeunload', e => { if (queue.length || inflight.length){ e.preventDefault(); e.returnValue = ''; } });
+
+function safeRender(){
+  const a = document.activeElement;
+  if (a && a.tagName==='INPUT' && wrap.contains(a)){ pendingRender = true; return; }
+  render();
+}
+wrap.addEventListener('focusout', () => {
+  if (!pendingRender) return;
+  setTimeout(() => {
+    const a = document.activeElement;
+    if (a && a.tagName==='INPUT' && wrap.contains(a)) return;
+    pendingRender = false; render();
+  }, 0);
+});
+
+/* ================= 期間・集計 ================= */
+function months(){
+  const [y,m] = S.meta.startYM.split('-').map(Number);
+  return Array.from({length:S.meta.months}, (_,i) => { const d = new Date(y, m-1+i, 1); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); });
+}
+const lab = ym => { const [y,m] = ym.split('-'); return y + '/' + (+m) + '月'; };
+const rowsOf = (bid, kind) => (kind==='task' ? S.tasks : S.costs).filter(r => r.blockId===bid).sort(byOrd);
+
+function totals(){
+  const ms = months(), T = { r:{}, bm:{}, bt:{}, gm:{}, gt:0, cm:{}, ct:{}, bc:{}, tm:{}, tt:{} };
+  const tabOfBlock = {}; S.blocks.forEach(b => tabOfBlock[b.id] = b.tab || 'dev');
+  TABS.forEach(t => { T.tm[t[0]] = {}; T.tt[t[0]] = 0; ms.forEach(m => T.tm[t[0]][m] = 0); });
+  ms.forEach(m => T.gm[m] = 0);
+  S.costs.forEach(c => {
+    const cat = (c.category||'').trim() || '（未分類）';
+    T.bm[c.blockId] ??= {}; T.cm[cat] ??= {}; T.bc[c.blockId] ??= {};
+    let rs = 0;
+    ms.forEach(m => {
+      const v = c.amounts[m] || 0; if (!v) return;
+      rs += v;
+      T.bm[c.blockId][m] = (T.bm[c.blockId][m]||0) + v;
+      T.cm[cat][m] = (T.cm[cat][m]||0) + v;
+      T.gm[m] += v;
+      const tb = tabOfBlock[c.blockId]; if (tb) T.tm[tb][m] += v;
+    });
+    T.r[c.id] = rs;
+    T.bt[c.blockId] = (T.bt[c.blockId]||0) + rs;
+    T.ct[cat] = (T.ct[cat]||0) + rs;
+    T.bc[c.blockId][cat] = (T.bc[c.blockId][cat]||0) + rs;
+    T.gt += rs;
+    if (tabOfBlock[c.blockId]) T.tt[tabOfBlock[c.blockId]] += rs;
+  });
+  return T;
+}
+function refreshTotals(){
+  const T = totals();
+  wrap.querySelectorAll('[data-tot]').forEach(el => {
+    const k = el.dataset.tot.split('|'); let v = 0;
+    switch(k[0]){
+      case 'r': v = T.r[k[1]]; break;
+      case 'bm': v = (T.bm[k[1]]||{})[k[2]]; break;
+      case 'bt': v = T.bt[k[1]]; break;
+      case 'gm': v = T.gm[k[1]]; break;
+      case 'gt': v = T.gt; break;
+      case 'tm': v = (T.tm[k[1]]||{})[k[2]]; break;
+      case 'tt': v = T.tt[k[1]]; break;
+    }
+    el.textContent = fmt(v||0, el.dataset.z==='1');
+  });
+}
+
+/* ================= 描画：スケジュール ================= */
+function schedHTML(){
+  if (!S.blocks.length){
+    return `<div class="empty"><h2>まだスケジュールがありません</h2>
+      <p>テンプレートを選ぶと、工程と費用の行が入った状態から始められます。あとから行・ブロックは自由に追加・削除できます。</p>
+      <div class="addbar"><button class="bb big" data-act="loadSeed">初期データ（元Excel＋下期の行動計画）を読み込む</button></div>
+      <div class="addbar">${newBlockBtns(true)}</div></div>`;
+  }
+  if (!S.blocks.some(inTab)){
+    return `<div class="empty"><h2>「${esc(tabName(view))}」にはまだブロックがありません</h2>
+      <p>ここにブロックを追加します。他のタブのブロックは、ブロック見出しのタブ選択で移動できます。</p>
+      <div class="addbar">${newBlockBtns(true)}</div></div>`;
+  }
+  const ms = months(), ncol = 4 + ms.length*4 + 1;
+  let h = '<table id="grid"><thead><tr>'
+    + '<th rowspan="2" class="s c0"></th><th rowspan="2" class="s c1">工程</th><th rowspan="2" class="s c2">担当</th><th rowspan="2" class="s c3">内容・備考</th>'
+    + ms.map(m => `<th colspan="4" class="ms">${lab(m)}</th>`).join('')
+    + '<th rowspan="2" class="tot">費用合計</th></tr><tr>'
+    + ms.map(() => [1,2,3,4].map(w => `<th class="${w===1?'ms':''}">${w}w</th>`).join('')).join('')
+    + '</tr></thead>';
+
+  S.blocks.filter(inTab).sort(byOrd).forEach(b => {
+    const tasks = rowsOf(b.id,'task'), costs = rowsOf(b.id,'cost'), col = collapsed.has(b.id), bid = esc(b.id);
+    h += `<tbody style="--c:${esc(b.color)}" data-bid="${bid}">`
+      + `<tr class="bh"><td colspan="${ncol}"><div class="bhi">`
+      + `<button class="ib" data-act="collapse" data-bid="${bid}" title="折りたたみ">${col?'▸':'▾'}</button>`
+      + `<input class="bname" data-bf="name" data-bid="${bid}" value="${esc(b.name)}">`
+      + `<input type="color" data-bf="color" data-bid="${bid}" value="${esc(b.color)}" title="ブロックの色">`
+      + `<select class="tabsel" data-bf="tab" data-bid="${bid}" title="このブロックを別のタブへ移動">${TABS.map(t => `<option value="${t[0]}"${t[0]===(b.tab||'dev')?' selected':''}>${t[1]}</option>`).join('')}</select>`
+      + `<button class="bb" data-act="addTask" data-bid="${bid}">＋工程行</button>`
+      + `<button class="bb" data-act="addCost" data-bid="${bid}">＋費用行</button>`
+      + `<button class="bb" data-act="up" data-bid="${bid}" data-blk="1">▲</button><button class="bb" data-act="down" data-bid="${bid}" data-blk="1">▼</button>`
+      + `<button class="bb" data-act="dupBlock" data-bid="${bid}" title="工程・費目の構成だけをコピー（日程・金額は空）">複製</button>`
+      + `<button class="bb" data-act="delBlock" data-bid="${bid}">削除</button>`
+      + `</div></td></tr>`;
+    if (!col){
+      tasks.forEach(r => {
+        const set = new Set(r.weeks), lbs = r.labels || {};
+        h += `<tr class="task" data-id="${esc(r.id)}" data-kind="task">`
+          + ctl()
+          + `<td class="s c1"><input class="cell" data-f="group" value="${esc(r.group)}"></td>`
+          + `<td class="s c2"><input class="cell" data-f="dept" value="${esc(r.dept)}"></td>`
+          + `<td class="s c3"><input class="cell" data-f="task" value="${esc(r.task)}"></td>`
+          + ms.map(m => [1,2,3,4].map(w => { const k = m+'.'+w, s = set.has(k) ? 1 : set.has(k+'p') ? 2 : 0;
+              return `<td class="wk${s===1?' on':s===2?' on2':''}${w===1?' ms':''}" data-k="${k}">${s===1?'●':s===2?'○':''}${lbs[k]?`<span class="lb">${esc(lbs[k])}</span>`:''}</td>`; }).join('')).join('')
+          + `<td class="tot"></td></tr>`;
+      });
+      if (costs.length) h += `<tr class="sub"><td class="s c0"></td><td class="s c1" style="--rowbg:#f1eeef">費用</td><td class="s c2"></td><td class="s c3"></td><td colspan="${ms.length*4+1}"></td></tr>`;
+      costs.forEach(r => {
+        h += `<tr class="cost" data-id="${esc(r.id)}" data-kind="cost">`
+          + ctl()
+          + `<td class="s c1" style="color:#999;padding-left:8px">費用</td>`
+          + `<td class="s c2"><input class="cell" list="cats" data-f="category" value="${esc(r.category)}" placeholder="費目"></td>`
+          + `<td class="s c3"><input class="cell" data-f="note" value="${esc(r.note)}" placeholder="備考"></td>`
+          + ms.map(m => `<td colspan="4" class="amt ms"><input class="cell" inputmode="numeric" data-ym="${m}" value="${r.amounts[m] ? Number(r.amounts[m]).toLocaleString('ja-JP') : ''}"></td>`).join('')
+          + `<td class="tot" data-tot="r|${esc(r.id)}"></td></tr>`;
+      });
+    }
+    if (costs.length){
+      h += `<tr class="bs"><td class="s c0"></td><td class="s c1"></td><td class="s c2"></td><td class="s c3">費用小計</td>`
+        + ms.map(m => `<td colspan="4" class="amt-t ms" data-tot="bm|${bid}|${m}"></td>`).join('')
+        + `<td class="amt-t" data-tot="bt|${bid}" data-z="1"></td></tr>`;
+    }
+    h += '</tbody>';
+  });
+  h += `<tbody><tr class="gt"><td class="s c0"></td><td class="s c1"></td><td class="s c2"></td><td class="s c3">このタブの費用合計</td>`
+    + ms.map(m => `<td colspan="4" class="amt-t ms" data-tot="tm|${view}|${m}"></td>`).join('')
+    + `<td class="amt-t" data-tot="tt|${view}" data-z="1"></td></tr></tbody></table>`
+    + `<div class="addbar">${newBlockBtns(false)}</div>`;
+  return h;
+}
+const ctl = () => `<td class="s c0 ctl"><button class="ib" data-act="up" title="上へ">▲</button><button class="ib" data-act="down" title="下へ">▼</button><button class="ib" data-act="ins" title="この下に行を追加">＋</button><button class="ib" data-act="del" title="この行を削除">✕</button></td>`;
+const newBlockBtns = big => {
+  const c = big ? 'bb big' : 'bb dark';
+  return `<button class="${c}" data-act="newBlock" data-tpl="basic">＋ ベーシック型（企画〜販売準備）</button>`
+    + `<button class="${c}" data-act="newBlock" data-tpl="course">＋ コース型（考案・試作〜SNS配信＋費用）</button>`
+    + `<button class="${c}" data-act="newBlock" data-tpl="empty">＋ 空のブロック</button>`;
+};
+
+/* ================= 描画：費用集計 ================= */
+function summaryHTML(){
+  const ms = months(), T = totals();
+  const blocks = S.blocks.slice().sort(byOrd);
+  const cats = Object.keys(T.ct).sort((a,b) => (CATS.indexOf(a)<0?99:CATS.indexOf(a)) - (CATS.indexOf(b)<0?99:CATS.indexOf(b)) || (a<b?-1:1));
+  const tbl = (title, heads, body, foot) =>
+    `<h3>${title}</h3><div style="overflow-x:auto"><table><thead><tr>${heads.map((x,i)=>`<th${i?'':' class="k"'}>${x}</th>`).join('')}</tr></thead><tbody>`
+    + body.map(r => `<tr>${r.map((x,i)=>`<td class="${i?'n':'k'}">${i?fmt(x,true):esc(x)}</td>`).join('')}</tr>`).join('')
+    + `<tr class="f">${foot.map((x,i)=>`<td class="${i?'n':'k'}">${i?fmt(x,true):esc(x)}</td>`).join('')}</tr></tbody></table></div>`;
+  const mh = ms.map(lab);
+  const sum = a => a.reduce((s,x)=>s+(x||0),0);
+
+  const TT = TABS.map(t => [t[1], ...ms.map(m => T.tm[t[0]][m]), T.tt[t[0]]]);
+  const A = blocks.map(b => { const row = ms.map(m => (T.bm[b.id]||{})[m]||0); return [tabName(b.tab) + '｜' + b.name, ...row, T.bt[b.id]||0]; });
+  const aFoot = ['合計', ...ms.map(m => T.gm[m]), T.gt];
+  const B = cats.map(c => { const row = ms.map(m => (T.cm[c]||{})[m]||0); return [c, ...row, T.ct[c]||0]; });
+  const C = blocks.map(b => [tabName(b.tab) + '｜' + b.name, ...cats.map(c => (T.bc[b.id]||{})[c]||0), T.bt[b.id]||0]);
+  const cFoot = ['合計', ...cats.map(c => T.ct[c]||0), T.gt];
+
+  return `<div class="sum"><p class="note">表示期間（${lab(ms[0])}〜${lab(ms[ms.length-1])}）内の金額を集計しています。金額はスケジュール画面の費用行に入力します。</p>`
+    + tbl('① スケジュール別（タブ別） × 月別', ['スケジュール', ...mh, '合計'], TT, aFoot)
+    + tbl('② ブロック別 × 月別', ['ブロック', ...mh, '合計'], A, aFoot)
+    + tbl('③ 費目別 × 月別', ['費目', ...mh, '合計'], B, aFoot)
+    + tbl('④ ブロック別 × 費目別', ['ブロック', ...cats, '合計'], C, cFoot)
+    + `</div>`;
+}
+
+/* ================= 描画本体 ================= */
+function render(){
+  if (!S) return;
+  const l = wrap.scrollLeft, t = wrap.scrollTop;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.view===view));
+  $('#tools').style.display = (isSched() && S.blocks.some(inTab)) ? 'flex' : 'none';
+  wrap.innerHTML = isSched() ? schedHTML() : summaryHTML();
+  wrap.scrollLeft = l; wrap.scrollTop = t;
+  refreshTotals(); updateInfo();
+}
+
+/* ================= イベント ================= */
+// ●の入力（クリック／ドラッグで塗る）
+let paint = null, brush = 1;
+const cellState = td => td.classList.contains('on') ? 1 : td.classList.contains('on2') ? 2 : 0;
+function setCell(td, s){
+  if (cellState(td) === s) return;
+  td.classList.remove('on','on2'); if (s) td.classList.add(s===1?'on':'on2');
+  const lb = td.querySelector('.lb');
+  td.textContent = s===1 ? '●' : s===2 ? '○' : '';
+  if (lb) td.appendChild(lb);
+  enqueue({ t:'weeks', id:td.parentNode.dataset.id, k:td.dataset.k, s });
+}
+wrap.addEventListener('mousedown', e => {
+  const td = e.target.closest('td.wk'); if (!td || e.button) return;
+  paint = { id: td.parentNode.dataset.id, s: cellState(td)===brush ? 0 : brush };
+  setCell(td, paint.s); e.preventDefault();
+});
+wrap.addEventListener('mouseover', e => {
+  if (!paint) return;
+  const td = e.target.closest('td.wk');
+  if (td && td.parentNode.dataset.id === paint.id) setCell(td, paint.s);
+});
+wrap.addEventListener('dblclick', async e => {
+  const td = e.target.closest('td.wk'); if (!td) return;
+  const id = td.parentNode.dataset.id, k = td.dataset.k;
+  const row = S.tasks.find(r => r.id===id); if (!row) return;
+  const v = await askText('この週に表示するラベル文字（空欄で削除）', (row.labels||{})[k] || '');
+  if (v === null) return;
+  enqueue({ t:'label', id, k, v }); render();
+});
+document.querySelectorAll('#tools [data-brush]').forEach(b => b.addEventListener('click', () => {
+  brush = Number(b.dataset.brush);
+  document.querySelectorAll('#tools [data-brush]').forEach(x => x.classList.toggle('sel', x===b));
+}));
+document.addEventListener('mouseup', () => { paint = null; });
+
+// 入力欄の確定
+const parseAmt = v => { const n = Number(String(v).normalize('NFKC').replace(/[,，¥円\s]/g,'')); return isFinite(n) ? Math.round(n) : 0; };
+wrap.addEventListener('change', e => {
+  const el = e.target;
+  if (el.tagName === 'SELECT' && el.dataset.bf){ enqueue({ t:'setBlock', id:el.dataset.bid, f:el.dataset.bf, v:el.value }); render(); toast('「' + tabName(el.value) + '」タブへ移動しました'); return; }
+  if (el.tagName !== 'INPUT') return;
+  const tr = el.closest('tr');
+  if (el.dataset.ym){
+    const v = parseAmt(el.value); el.value = v ? v.toLocaleString('ja-JP') : '';
+    enqueue({ t:'amt', id:tr.dataset.id, ym:el.dataset.ym, v }); refreshTotals();
+  } else if (el.dataset.f){
+    enqueue({ t:'setRow', kind:tr.dataset.kind, id:tr.dataset.id, f:el.dataset.f, v:el.value });
+    if (el.dataset.f==='category') refreshTotals();
+  } else if (el.dataset.bf){
+    enqueue({ t:'setBlock', id:el.dataset.bid, f:el.dataset.bf, v:el.value });
+    if (el.dataset.bf==='color') render();
+  }
+});
+
+function blockOps(key){
+  const t = TPL[key] || TPL.empty, id = uid();
+  const ord = S.blocks.reduce((m,b) => Math.max(m,b.ord), 0) + 1;
+  const ops = [{ t:'addBlock', b:{ id, name:t.name, color:COLORS[S.blocks.length % COLORS.length], ord, tab:isSched()?view:'dev' } }];
+  t.tasks.forEach((r,i) => ops.push({ t:'addRow', kind:'task', row:{ id:uid(), blockId:id, ord:i+1, group:r[0], dept:r[1], task:r[2] } }));
+  t.costs.forEach((r,i) => ops.push({ t:'addRow', kind:'cost', row:{ id:uid(), blockId:id, ord:i+1, category:r[0], note:r[1] } }));
+  return ops;
+}
+function newRow(kind, blockId, ord){
+  return kind==='task' ? { id:uid(), blockId, ord, group:'', dept:'', task:'', weeks:[], labels:{} } : { id:uid(), blockId, ord, category:'', note:'' };
+}
+function moveRow(kind, id, dir){
+  const r = (kind==='task'?S.tasks:S.costs).find(x => x.id===id); if (!r) return;
+  const sibs = rowsOf(r.blockId, kind), i = sibs.findIndex(x => x.id===id), j = i + dir;
+  if (j < 0 || j >= sibs.length) return;
+  enqueue({ t:'setRow', kind, id:sibs[i].id, f:'ord', v:sibs[j].ord }, { t:'setRow', kind, id:sibs[j].id, f:'ord', v:sibs[i].ord });
+  render();
+}
+function moveBlock(id, dir){
+  const bs = S.blocks.filter(inTab).sort(byOrd), i = bs.findIndex(b => b.id===id), j = i + dir;
+  if (j < 0 || j >= bs.length) return;
+  enqueue({ t:'setBlock', id:bs[i].id, f:'ord', v:bs[j].ord }, { t:'setBlock', id:bs[j].id, f:'ord', v:bs[i].ord });
+  render();
+}
+
+wrap.addEventListener('click', async e => {
+  const bt = e.target.closest('[data-act]'); if (!bt) return;
+  const act = bt.dataset.act, tr = bt.closest('tr'), id = tr && tr.dataset.id, kind = tr && tr.dataset.kind, bid = bt.dataset.bid;
+  switch(act){
+    case 'collapse':
+      collapsed.has(bid) ? collapsed.delete(bid) : collapsed.add(bid);
+      store.set('sched_collapsed', JSON.stringify([...collapsed])); render(); break;
+    case 'newBlock': enqueue(...blockOps(bt.dataset.tpl)); render(); break;
+    case 'loadSeed': enqueue(...seedOps()); render(); break;
+    case 'addTask': case 'addCost': {
+      const k = act==='addTask' ? 'task' : 'cost';
+      const ord = rowsOf(bid,k).reduce((m,r) => Math.max(m,r.ord), 0) + 1;
+      enqueue({ t:'addRow', kind:k, row:newRow(k,bid,ord) }); render(); break; }
+    case 'ins': {
+      const r = (kind==='task'?S.tasks:S.costs).find(x => x.id===id), sibs = rowsOf(r.blockId, kind), i = sibs.findIndex(x => x.id===id);
+      const ord = sibs[i+1] ? (r.ord + sibs[i+1].ord) / 2 : r.ord + 1;
+      enqueue({ t:'addRow', kind, row:newRow(kind, r.blockId, ord) }); render(); break; }
+    case 'up': case 'down':
+      if (bt.dataset.blk) moveBlock(bid, act==='up'?-1:1); else moveRow(kind, id, act==='up'?-1:1);
+      break;
+    case 'del':
+      if (await ask('この行を削除します。よろしいですか？')){ enqueue({ t:'delRow', kind, id }); render(); }
+      break;
+    case 'delBlock': {
+      const b = S.blocks.find(x => x.id===bid), n = S.tasks.filter(r=>r.blockId===bid).length + S.costs.filter(r=>r.blockId===bid).length;
+      if (await ask(`ブロック「${b.name}」と、その中の${n}行（日程・金額を含む）を削除します。\n元に戻せません。よろしいですか？`)){ enqueue({ t:'delBlock', id:bid }); render(); }
+      break; }
+    case 'dupBlock': {
+      const b = S.blocks.find(x => x.id===bid), nid = uid();
+      const ord = S.blocks.reduce((m,x) => Math.max(m,x.ord), 0) + 1;
+      const ops = [{ t:'addBlock', b:{ id:nid, name:b.name+'（コピー）', color:COLORS[S.blocks.length % COLORS.length], ord, tab:b.tab||'dev' } }];
+      rowsOf(bid,'task').forEach(r => ops.push({ t:'addRow', kind:'task', row:{ id:uid(), blockId:nid, ord:r.ord, group:r.group, dept:r.dept, task:r.task } }));
+      rowsOf(bid,'cost').forEach(r => ops.push({ t:'addRow', kind:'cost', row:{ id:uid(), blockId:nid, ord:r.ord, category:r.category, note:r.note } }));
+      enqueue(...ops); render(); toast('複製しました（日程・金額は空の状態です）'); break; }
+  }
+});
+
+// タイトル・タブ・設定
+$('#title').addEventListener('change', e => { enqueue({ t:'meta', f:'title', v:e.target.value }); document.title = e.target.value; });
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  view = b.dataset.view; store.set('sched_view', view); wrap.scrollTop = 0; render();
+}));
+$('#gear').addEventListener('click', () => {
+  const o = document.createElement('div'); o.className = 'ov';
+  o.innerHTML = `<div class="md"><b>期間設定</b>
+    <label>開始月</label><input type="month" id="sYM" value="${esc(S.meta.startYM)}">
+    <label>表示する月数（1〜36）</label><input type="number" id="sMo" min="1" max="36" value="${S.meta.months}">
+    <p style="margin:12px 0 0;color:#777;font-size:12px">期間を変えても、入力済みの日程・金額は消えません（期間外は非表示・集計対象外になります）。</p>
+    <div class="mb"><button class="b0">キャンセル</button><button class="b1">保存</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('.b0').onclick = () => o.remove();
+  o.querySelector('.b1').onclick = () => {
+    const ym = $('#sYM', o).value, mo = Number($('#sMo', o).value);
+    if (ym && /^\d{4}-\d{2}$/.test(ym)) enqueue({ t:'meta', f:'startYM', v:ym });
+    if (mo >= 1) enqueue({ t:'meta', f:'months', v:mo });
+    o.remove(); render();
+  };
+});
+function askText(msg, val){
+  return new Promise(res => {
+    const o = document.createElement('div'); o.className = 'ov';
+    o.innerHTML = `<div class="md"><p>${esc(msg)}</p><input type="text" value="${esc(val)}"><div class="mb"><button class="b0">キャンセル</button><button class="b1" style="background:var(--red)">OK</button></div></div>`;
+    document.body.appendChild(o);
+    const inp = o.querySelector('input'); inp.focus(); inp.select();
+    const done = v => { o.remove(); res(v); };
+    o.querySelector('.b0').onclick = () => done(null);
+    o.querySelector('.b1').onclick = () => done(inp.value);
+    inp.addEventListener('keydown', e => { if (e.key==='Enter') done(inp.value); if (e.key==='Escape') done(null); });
+  });
+}
+function ask(msg){
+  return new Promise(res => {
+    const o = document.createElement('div'); o.className = 'ov';
+    o.innerHTML = `<div class="md"><p>${esc(msg)}</p><div class="mb"><button class="b0">キャンセル</button><button class="b1">削除する</button></div></div>`;
+    document.body.appendChild(o);
+    o.querySelector('.b0').onclick = () => { o.remove(); res(false); };
+    o.querySelector('.b1').onclick = () => { o.remove(); res(true); };
+  });
+}
+
+/* ================= 起動 ================= */
+function showSetup(){
+  const q = new URLSearchParams(location.search).get('api') || '';
+  $('#st').textContent = '未接続';
+  $('#tools').style.display = 'none';
+  wrap.innerHTML = `<div class="empty"><h2>Apps Script に接続します</h2>
+    <p>Apps Script を「ウェブアプリ」としてデプロイしたときの URL（https://script.google.com/…/exec）を貼り付けてください。<br>一度設定すると、このブラウザに保存されます。</p>
+    <input id="apiIn" style="width:100%;padding:8px;border:1px solid var(--gray);border-radius:5px;font:inherit" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(q)}">
+    <p id="apiErr" style="color:#b00020;min-height:1.4em;margin:6px 0"></p>
+    <div class="addbar"><button class="bb big" id="apiGo">接続する</button><button class="bb dark" id="apiPrev">保存せずに試す（プレビュー）</button></div></div>`;
+  $('#apiGo').onclick = async () => {
+    const u = $('#apiIn').value.trim();
+    if (!GAS_URL_RE.test(u)){ $('#apiErr').textContent = 'URL の形式が正しくありません（…/exec で終わる URL を貼り付けてください）'; return; }
+    apiUrl = u; mode = 'api'; $('#apiErr').textContent = '接続を確認しています…';
+    try{ await call('getVersion'); store.set('sched_api', u); history.replaceState(null, '', location.pathname); init(); }
+    catch(e){ mode = 'setup'; apiUrl = ''; $('#apiErr').textContent = '接続できませんでした：' + (e.message || e); }
+  };
+  $('#apiPrev').onclick = () => { mode = 'mock'; init(); };
+}
+async function init(){
+  if (mode === 'setup'){ showSetup(); return; }
+  $('#banner').style.display = mode === 'mock' ? 'block' : 'none';
+  if (mode === 'api' && !userName && !store.get('sched_name_asked')){
+    store.set('sched_name_asked', '1');
+    const n = await askText('お名前を入力してください（「最終更新」に表示されます。空欄でも構いません）', '');
+    if (n && n.trim()){ userName = n.trim().slice(0,40); store.set('sched_name', userName); }
+  }
+  try{
+    base = norm(await call('getState'));
+    reconcile(); setStatus('saved');
+    if (!base.meta.seeded && !base.blocks.length){ enqueue({ t:'seedOnce', ops: seedOps() }); }
+    render();
+  }catch(e){
+    console.error(e);
+    wrap.innerHTML = `<div class="empty"><h2>読み込めませんでした</h2><p>${esc(e && e.message || e)}<br>Apps Script で setup() を実行済みか確認してください。</p></div>`;
+    $('#st').textContent = '⚠ エラー';
+  }
+}
+init();
+
+// ホーム画面／デスクトップに追加できるようにする（GitHub Pages など https 上でのみ）
+if ('serviceWorker' in navigator && mode !== 'gas' && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+// テスト用に公開（動作確認で使用）
+window.__app = { get mode(){ return mode; }, get S(){ return S; }, get base(){ return base; }, flush, poll, enqueue, render };
+})();
+</script>
+</body>
+</html>
